@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-MZ" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TAKO PAGO" />
+  <meta name="theme-color" content="#0D0D0D" />
+  <meta name="description" content="TAKO PAGO — Gestão de vendas nacionais para produtores de peleir nacional em Moçambique. Registe vendas, controle gastos com anúncios e partilhe os seus resultados." />
+  <title>TAKO PAGO — Gestão de Vendas Nacionais</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="main.css" />
+  <link rel="stylesheet" href="auth.css" />
+  <link rel="stylesheet" href="components.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Global Lucide Icon Styles */
+    .lucide {
+      width: 1em;
+      height: 1em;
+      stroke-width: 2;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     DESKTOP BLOCKER
+══════════════════════════════════════ -->
+<div id="desktop-blocker" class="desktop-blocker">
+  <div class="desktop-blocker-content">
+    <div style="font-size: 56px; margin-bottom: 16px;"><i data-lucide="smartphone"></i></div>
+    <h2 style="color:var(--text-primary); margin-bottom:12px; font-family:'Outfit', sans-serif;">Acesso Exclusivo Mobile</h2>
+    <p style="color:var(--text-secondary); line-height:1.6; font-size:15px;">O <strong>TAKO PAGO</strong> foi desenhado exclusivamente para telemóveis.<br><br>Por favor, aceda através do seu smartphone para gerir as suas vendas nacionais.</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SPLASH SCREEN
+══════════════════════════════════════ -->
+<div id="splash">
+  <div class="splash-logo">T</div>
+  <div class="splash-name">TAKO PAGO</div>
+  <div class="splash-sub">Peleir Nacional · Moçambique</div>
+  <div style="margin-top:32px;">
+    <div class="loader"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TOAST CONTAINER
+══════════════════════════════════════ -->
+<div id="toast-container" class="toast-container"></div>
+
+<!-- ══════════════════════════════════════
+     FAB OVERLAY + MENU
+══════════════════════════════════════ -->
+<div id="fab-overlay" class="fab-overlay"></div>
+<div id="fab-menu" class="fab-menu">
+  <div class="fab-menu-item" data-action="product">
+    <div class="fab-item-icon quick-action-icon" style="background:rgba(139,92,246,0.12);"><i data-lucide="package"></i></div>
+    <div class="fab-item-label">Criar Produto</div>
+  </div>
+  <div class="fab-menu-item" data-action="expense">
+    <div class="fab-item-icon quick-action-icon red"><i data-lucide="megaphone"></i></div>
+    <div class="fab-item-label">Registar Gasto com Anúncio</div>
+  </div>
+  <div class="fab-menu-item" data-action="sale">
+    <div class="fab-item-icon quick-action-icon green"><i data-lucide="dollar-sign"></i></div>
+    <div class="fab-item-label">Registar Nova Venda</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP SHELL
+══════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ── Header ── -->
+  <header id="app-header" class="app-header" style="display:none;">
+    <div class="header-logo">
+      <div class="logo-mark">T</div>
+      <div class="logo-text">TAKO PAGO</div>
+    </div>
+  </header>
+
+  <!-- ════════════════════════════════════
+       PAGE: AUTH
+  ════════════════════════════════════ -->
+  <div id="page-auth" class="page auth-page" style="padding-bottom:0;">
+    <div class="auth-hero">
+      <div class="auth-logo">
+        <div class="auth-logo-mark">T</div>
+        <div class="auth-logo-name">TAKO PAGO</div>
+        <div class="auth-tagline">Gestão de Vendas Nacionais<br>Peleir Nacional · Moçambique </div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <div class="auth-tab active" data-tab="login">Entrar</div>
+        <div class="auth-tab" data-tab="register">Criar Conta</div>
+      </div>
+
+      <!-- Error -->
+      <div id="auth-error" class="form-error">
+        <span><i data-lucide="alert-triangle"></i></span>
+        <span class="auth-error-msg">Erro desconhecido.</span>
+      </div>
+
+      <!-- Login Panel -->
+      <div id="panel-login" class="auth-form-panel active">
+        <div class="auth-greeting">Bem-vindo de volta 👋</div>
+        <div class="auth-greeting-sub">Faça login para continuar a gerir as suas vendas.</div>
+        <div class="form-group">
+          <label class="form-label" for="login-email">E-mail</label>
+          <input class="form-control" type="email" id="login-email" placeholder="seu@email.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-password">Senha</label>
+          <div class="input-password-wrap">
+            <input class="form-control" type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+            <span class="input-password-toggle"><i data-lucide="eye"></i></span>
+          </div>
+        </div>
+        <button id="btn-login" class="btn btn-primary btn-full btn-lg" style="margin-top:8px;">
+          Entrar na Conta
+        </button>
+        <div class="auth-footer-text">
+          Ao entrar, aceita os termos de uso da plataforma TAKO PAGO.
+        </div>
+      </div>
+
+      <!-- Register Panel -->
+      <div id="panel-register" class="auth-form-panel">
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Nome Completo *</label>
+          <input class="form-control" type="text" id="reg-name" placeholder="João Machava" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-phone">Telefone</label>
+          <input class="form-control" type="tel" id="reg-phone" placeholder="+258 84 000 0000" autocomplete="tel" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-email">E-mail *</label>
+          <input class="form-control" type="email" id="reg-email" placeholder="seu@email.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Senha * (mín. 6 caracteres)</label>
+          <div class="input-password-wrap">
+            <input class="form-control" type="password" id="reg-password" placeholder="••••••••" autocomplete="new-password" />
+            <span class="input-password-toggle"><i data-lucide="eye"></i></span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="reg-password2">Confirmar Senha *</label>
+          <div class="input-password-wrap">
+            <input class="form-control" type="password" id="reg-password2" placeholder="••••••••" autocomplete="new-password" />
+            <span class="input-password-toggle"><i data-lucide="eye"></i></span>
+          </div>
+        </div>
+        <button id="btn-register" class="btn btn-primary btn-full btn-lg" style="margin-top:8px;">
+          Criar Conta Gratuita
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       PAGE: DASHBOARD
+  ════════════════════════════════════ -->
+  <div id="page-dashboard" class="page">
+    <!-- Hero -->
+    <div class="dash-hero">
+      <div class="dash-greeting">Dashboard de Vendas</div>
+      <div class="dash-name" id="dash-name">Olá 👋</div>
+
+      <!-- Period selector -->
+      <div class="period-selector" style="margin-bottom:16px;">
+        <button class="period-btn" data-period="day">Hoje</button>
+        <button class="period-btn active" data-period="week">Semana</button>
+        <button class="period-btn" data-period="month">Mês</button>
+        <button class="period-btn" data-period="all">Tudo</button>
+      </div>
+
+      <div class="dash-balance-label">TOTAL DE VENDAS</div>
+      <div class="dash-balance" id="dash-balance"><span class="currency">MZN</span>0,00</div>
+      <div class="dash-balance-period">no período selecionado</div>
+
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="section">
+      <div class="section-title">Resumo do Período</div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="stat-card">
+          <div class="stat-icon">🛍️</div>
+          <div class="stat-label">Vendas</div>
+          <div class="stat-value" id="stat-sales-count">0</div>
+          <div class="stat-sub">transações</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon"><i data-lucide="megaphone"></i></div>
+          <div class="stat-label">Em Anúncios</div>
+          <div class="stat-value" style="font-size:18px;" id="stat-expenses">MZN 0</div>
+          <div class="stat-sub">gastos no período</div>
+        </div>
+      </div>
+      <div class="stat-card" style="margin-bottom:12px;">
+        <div class="stat-icon">💎</div>
+        <div class="stat-label">Total Acumulado</div>
+        <div class="stat-value" id="stat-total">MZN 0,00</div>
+        <div class="stat-sub">todas as vendas</div>
+      </div>
+      <!-- ROI -->
+      <div class="roi-card">
+        <div class="roi-icon">📈</div>
+        <div>
+          <div class="roi-label">ROI Anúncios</div>
+          <div class="roi-value" id="stat-roi">—</div>
+          <div class="roi-desc" id="stat-roi-desc">Retorno sobre investimento em anúncios</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="section" style="padding-top:0;">
+      <div class="section-title">Vendas — Últimos 7 dias</div>
+      <div class="card" style="padding:16px 12px 8px;">
+        <canvas id="dash-chart" style="width:100%;display:block;"></canvas>
+      </div>
+    </div>
+
+    <!-- Recent transactions -->
+    <div class="section" style="padding-top:0;">
+      <div class="flex justify-between align-center" style="margin-bottom:14px;">
+        <div class="section-title" style="margin-bottom:0;">Transações Recentes</div>
+        <button class="btn btn-ghost btn-sm" onclick="App.navigate('sales')">Ver todas →</button>
+      </div>
+      <div class="card" style="padding:4px 16px;">
+        <div id="dash-transactions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       PAGE: SALES
+  ════════════════════════════════════ -->
+  <div id="page-sales" class="page">
+    <div class="section">
+      <div class="flex justify-between align-center" style="margin-bottom:16px;">
+        <div>
+          <div style="font-size:20px;font-weight:800;color:var(--text-primary);">Vendas</div>
+          <div style="font-size:13px;color:var(--text-muted);">Histórico de transações</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="Sales.openModal()">+ Nova Venda</button>
+      </div>
+
+      <!-- Filters -->
+      <div id="sales-filter" class="filter-bar" style="margin-bottom:16px;">
+        <div class="filter-chip active" data-filter="all">Todas</div>
+        <div class="filter-chip" data-filter="today">Hoje</div>
+        <div class="filter-chip" data-filter="week">Esta semana</div>
+      </div>
+
+      <div id="sales-list"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       PAGE: EXPENSES
+  ════════════════════════════════════ -->
+  <div id="page-expenses" class="page">
+    <div class="section">
+      <div class="flex justify-between align-center" style="margin-bottom:16px;">
+        <div>
+          <div style="font-size:20px;font-weight:800;color:var(--text-primary);">Anúncios</div>
+          <div style="font-size:13px;color:var(--text-muted);">Controlo de gastos</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="Expenses.openModal()">+ Registar</button>
+      </div>
+      <div id="exp-summary" style="margin-bottom:16px;"></div>
+      <div class="section-title">Histórico de Gastos</div>
+      <div class="card" style="padding:4px 16px;">
+        <div id="exp-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       PAGE: NOTIFICATIONS (Card de Faturamento)
+  ════════════════════════════════════ -->
+  <div id="page-notifications" class="page">
+    <div class="section">
+      <div style="margin-bottom:20px;">
+        <div style="font-size:20px;font-weight:800;color:var(--text-primary);">Card de Faturamento</div>
+        <div style="font-size:13px;color:var(--text-muted);">Partilhe o seu faturamento total nas redes sociais</div>
+      </div>
+
+      <!-- Period selector -->
+      <div class="section-title">Período</div>
+      <div class="filter-bar" style="margin-bottom:16px;">
+        <div class="notif-period-btn filter-chip active" data-period="today">Hoje</div>
+        <div class="notif-period-btn filter-chip" data-period="week">Semana</div>
+        <div class="notif-period-btn filter-chip" data-period="month">Mês</div>
+        <div class="notif-period-btn filter-chip" data-period="all">Total</div>
+      </div>
+
+      <!-- Theme selector -->
+      <div class="section-title">Tema do Card</div>
+      <div class="notif-themes" style="margin-bottom:16px;">
+        <div class="notif-theme-btn active" data-theme="dark">
+          <div class="theme-swatch swatch-dark"></div>
+          Escuro
+        </div>
+        <div class="notif-theme-btn" data-theme="light">
+          <div class="theme-swatch swatch-light"></div>
+          Claro
+        </div>
+        <div class="notif-theme-btn" data-theme="accent">
+          <div class="theme-swatch swatch-gold"></div>
+          Cinza
+        </div>
+      </div>
+
+      <!-- Canvas preview -->
+      <div class="notif-canvas-wrap" style="margin-bottom:16px;">
+        <canvas id="notif-canvas"></canvas>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="notif-actions">
+        <button id="btn-download-card" class="btn btn-secondary">
+          ⬇️ Descarregar PNG
+        </button>
+        <button id="btn-share-card" class="btn btn-primary">
+          📤 Partilhar
+        </button>
+      </div>
+
+      <div style="margin-top:16px;padding:14px;background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);border-radius:12px;">
+        <div style="font-size:12px;color:var(--text-muted);line-height:1.7;">
+          <i data-lucide="lightbulb"></i> <strong style="color:#4ade80;">Dica:</strong> Selecione o período e partilhe o seu faturamento total no WhatsApp, Instagram Stories ou Facebook.
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ════════════════════════════════════
+       PAGE: SETTINGS
+  ════════════════════════════════════ -->
+  <div id="page-settings" class="page">
+    <div class="section">
+      <!-- Profile -->
+      <div class="profile-avatar-wrap">
+        <div class="profile-avatar">
+          <span id="settings-avatar">TK</span>
+          <div class="avatar-edit">✏️</div>
+        </div>
+        <div class="profile-name" id="settings-name">—</div>
+        <div class="profile-email" id="settings-email">—</div>
+        <div class="profile-email" id="settings-phone" style="margin-top:-8px">—</div>
+        <div class="profile-badge"><span class="badge badge-gold">🌍 Produtor Moçambicano</span></div>
+      </div>
+
+      <!-- Appearance -->
+      <div class="section-title">Aparência</div>
+      <div class="card" style="margin-bottom:16px;">
+        <div class="switch-row">
+          <div class="switch-info">
+            <div class="switch-label">Modo Claro</div>
+            <div class="switch-desc">Alternar entre tema escuro e claro</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="theme-toggle" />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Account -->
+      <div class="section-title">Conta</div>
+      <div class="settings-list" style="margin-bottom:16px;">
+        <div class="settings-item" id="btn-edit-profile">
+          <div class="settings-item-icon"><i data-lucide="user"></i></div>
+          <div class="settings-item-text">
+            <div class="settings-item-label">Editar Perfil</div>
+            <div class="settings-item-desc">Nome e telefone</div>
+          </div>
+          <span class="settings-item-arrow">›</span>
+        </div>
+        <div class="settings-item" id="settings-generate-card" onclick="App.navigate('notifications')">
+          <div class="settings-item-icon"><i data-lucide="palette"></i></div>
+          <div class="settings-item-text">
+            <div class="settings-item-label">Gerar Card de Faturamento</div>
+            <div class="settings-item-desc">Disponível ao atingir 10.000 MZN</div>
+          </div>
+          <span class="settings-item-arrow">›</span>
+        </div>
+        <div class="settings-item" id="btn-notif-permission">
+          <div class="settings-item-icon"><i data-lucide="bell"></i></div>
+          <div class="settings-item-text">
+            <div class="settings-item-label">Notificações</div>
+            <div class="settings-item-desc">Activar notificações do sistema</div>
+          </div>
+          <span class="settings-item-arrow">›</span>
+        </div>
+        <div class="settings-item" id="btn-export">
+          <div class="settings-item-icon"><i data-lucide="bar-chart-3"></i></div>
+          <div class="settings-item-text">
+            <div class="settings-item-label">Exportar Dados</div>
+            <div class="settings-item-desc">Vendas e gastos em JSON</div>
+          </div>
+          <span class="settings-item-arrow">›</span>
+        </div>
+        <div class="settings-item" id="btn-install">
+          <div class="settings-item-icon"><i data-lucide="smartphone-charging"></i></div>
+          <div class="settings-item-text">
+            <div class="settings-item-label">Instalar App</div>
+            <div class="settings-item-desc">Adicionar à ecrã inicial</div>
+          </div>
+          <span class="settings-item-arrow">›</span>
+        </div>
+      </div>
+
+      <!-- App info -->
+      <div class="card" style="margin-bottom:16px;text-align:center;padding:20px;">
+        <div style="font-size:32px;margin-bottom:8px;">T</div>
+        <div style="font-size:18px;font-weight:800;letter-spacing:3px;color:var(--text-primary);margin-bottom:4px;">TAKO PAGO</div>
+        <div style="font-size:12px;color:var(--text-muted);">Versão 1.0.0 · Peleir Nacional MZ</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Feito com ❤️ para Moçambique</div>
+      </div>
+
+      <button id="btn-logout" class="btn btn-danger btn-full">
+        🚪 Terminar Sessão
+      </button>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       BOTTOM NAVIGATION
+  ════════════════════════════════════ -->
+  <nav class="bottom-nav" style="display:none;">
+    <div class="nav-item active" data-page="dashboard">
+      <span class="nav-icon"><i data-lucide="home"></i></span>
+      <span class="nav-label">Início</span>
+    </div>
+    <div class="nav-item" data-page="sales">
+      <span class="nav-icon"><i data-lucide="dollar-sign"></i></span>
+      <span class="nav-label">Vendas</span>
+    </div>
+    <button id="fab-btn" class="nav-fab">+</button>
+    <div class="nav-item" data-page="expenses">
+      <span class="nav-icon"><i data-lucide="megaphone"></i></span>
+      <span class="nav-label">Anúncios</span>
+    </div>
+    <div class="nav-item" data-page="settings">
+      <span class="nav-icon"><i data-lucide="settings"></i></span>
+      <span class="nav-label">Perfil</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL: NEW SALE
+══════════════════════════════════════ -->
+<div id="modal-sale" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div class="modal-title" style="margin-bottom:0;"><i data-lucide="dollar-sign"></i> Registar Venda</div>
+      <button class="close-modal-sale icon-btn">✕</button>
+    </div>
+
+    <!-- Upload -->
+    <div class="form-group" style="margin-bottom:16px;">
+      <label class="form-label">Foto / Comprovante</label>
+      <div id="sale-upload-zone" class="upload-zone">
+        <div class="upload-icon"><i data-lucide="file-text"></i></div>
+        <div class="upload-text">Foto do comprovativo (eMola / M-Pesa)</div>
+        <div class="upload-sub">Só para leitura automática do valor · Será descartada após</div>
+      </div>
+      <div id="sale-image-preview" class="upload-preview" style="display:none;">
+        <img id="sale-preview-img" alt="Comprovante" />
+        <div id="sale-preview-remove" class="upload-preview-remove">✕</div>
+      </div>
+      <input id="sale-file-input" type="file" accept="image/*" style="display:none;" />
+    </div>
+
+    <div class="flex flex-col gap-12">
+      <div class="form-group">
+        <label class="form-label" for="sale-product">Produto *</label>
+        <select class="form-control" id="sale-product">
+          <option value="" disabled selected>Selecione um produto...</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sale-amount">Valor (MZN) *</label>
+        <input class="form-control" type="number" id="sale-amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal" />
+      </div>
+      <!-- Hidden field to store detected payment operator -->
+      <input type="hidden" id="sale-operator" value="" />
+      <!-- Hidden field to store OCR note data -->
+      <input type="hidden" id="sale-note" value="" />
+      <!-- Operator badge — shown when OCR detects eMola or M-Pesa -->
+      <div style="margin-top:8px;">
+        <span id="sale-operator-badge" style="
+          display:none;
+          align-items:center;
+          gap:6px;
+          padding:6px 14px;
+          border-radius:20px;
+          font-size:13px;
+          font-weight:700;
+          color:#fff;
+          letter-spacing:0.5px;
+        "></span>
+      </div>
+    </div>
+
+    <button id="btn-save-sale" class="btn btn-primary btn-full btn-lg" style="margin-top:20px;">
+      <i data-lucide="check"></i> Registar Venda
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL: SALE DETAIL
+══════════════════════════════════════ -->
+<div id="modal-sale-detail" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div class="modal-title" style="margin-bottom:0;">Detalhe da Venda</div>
+      <button class="close-detail-modal icon-btn">✕</button>
+    </div>
+
+    <img id="detail-img" alt="Comprovante" style="width:100%;border-radius:12px;margin-bottom:16px;object-fit:cover;max-height:200px;display:none;" />
+
+    <div class="sale-detail-header">
+      <div>
+        <div class="sale-detail-product" id="detail-product">—</div>
+        <div class="sale-detail-date" id="detail-date">—</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="amount amount-md amount-green" id="detail-amount">MZN 0,00</div>
+        <span class="badge badge-green" style="margin-top:4px;">✓ Venda</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;">
+      <div class="card" style="padding:12px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Quantidade</div>
+        <div style="font-size:16px;font-weight:700;" id="detail-qty">—</div>
+      </div>
+      <div class="card" style="padding:12px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Nota</div>
+        <div style="font-size:14px;color:var(--text-secondary);" id="detail-note">—</div>
+      </div>
+    </div>
+    <!-- Commission row -->
+    <div class="card" style="margin-top:10px;padding:14px 16px;border:1px solid rgba(74,222,128,0.25);background:rgba(74,222,128,0.06);">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <div style="font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);">💸 Sua Comissão</div>
+        </div>
+        <div style="font-size:18px;font-weight:800;color:#4ade80;" id="detail-commission">—</div>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button id="detail-delete-btn" class="btn btn-danger btn-full"><i data-lucide="trash-2"></i> Eliminar Venda</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL: NEW EXPENSE
+══════════════════════════════════════ -->
+<div id="modal-expense" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div class="modal-title" style="margin-bottom:0;"><i data-lucide="megaphone"></i> Gasto com Anúncio</div>
+      <button class="close-modal-expense icon-btn">✕</button>
+    </div>
+
+    <div class="flex flex-col gap-12">
+      <div class="form-group">
+        <label class="form-label" for="exp-platform">Plataforma</label>
+        <select class="form-control" id="exp-platform">
+          <option value="Facebook">🔵 Facebook Ads</option>
+          <option value="Instagram">🟣 Instagram Ads</option>
+          <option value="TikTok">⚫ TikTok Ads</option>
+          <option value="WhatsApp">🟢 WhatsApp / Boost</option>
+          <option value="Google">🔴 Google Ads</option>
+          <option value="Outro"><i data-lucide="megaphone"></i> Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exp-amount">Valor Gasto (MZN) *</label>
+        <input class="form-control" type="number" id="exp-amount" placeholder="0.00" min="0" step="0.01" inputmode="decimal" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="exp-description">Descrição (opcional)</label>
+        <input class="form-control" type="text" id="exp-description" placeholder="Ex: Campanha cintos — semana 23" />
+      </div>
+    </div>
+
+    <button id="btn-save-expense" class="btn btn-primary btn-full btn-lg" style="margin-top:20px;">
+      💾 Guardar Gasto
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL: ADD PRODUCT
+══════════════════════════════════════ -->
+<div id="modal-add-product" class="modal-overlay">
+  <div class="modal-sheet" style="max-height:auto;">
+    <div class="modal-handle"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div class="modal-title" style="margin-bottom:0;"><i data-lucide="package"></i> Novo Produto</div>
+      <button class="close-modal-product icon-btn">✕</button>
+    </div>
+
+    <div class="flex flex-col gap-12">
+      <div class="form-group">
+        <label class="form-label" for="product-name">Nome do Produto *</label>
+        <input class="form-control" type="text" id="product-name" placeholder="Ex: Cinto de couro artesanal" />
+      </div>
+    </div>
+
+    <button id="btn-save-product" class="btn btn-primary btn-full btn-lg" style="margin-top:20px;">
+      <i data-lucide="check"></i> Guardar Produto
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     IN-APP NOTIFICATIONS
+══════════════════════════════════════ -->
+<div id="in-app-notification-container" style="position:fixed; top:20px; left:0; right:0; z-index:9999; display:flex; flex-direction:column; align-items:center; pointer-events:none; gap:10px;"></div>
+
+<!-- ══════════════════════════════════════
+     MODAL: IOS INSTALL
+══════════════════════════════════════ -->
+<div id="modal-ios-install" class="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" style="display:flex; align-items:center; gap:8px;">
+      <i data-lucide="smartphone"></i> Instalar no iPhone
+    </div>
+    <p style="color:var(--text-secondary); margin-bottom:16px; font-size:15px; line-height:1.5;">
+      Para instalar a app e usar sem internet, siga estes passos no Safari:
+    </p>
+    <ol style="color:var(--text-primary); margin-left:20px; line-height:2.0; margin-bottom:24px; font-size:15px;">
+      <li>Toque no botão <strong>Partilhar</strong> <i data-lucide="share" style="vertical-align:middle; width:18px; height:18px; color:var(--text-muted);"></i> na barra em baixo.</li>
+      <li>Deslize para baixo e toque em <strong>Adicionar ao ecrã principal</strong> <i data-lucide="plus-square" style="vertical-align:middle; width:18px; height:18px; color:var(--text-muted);"></i>.</li>
+      <li>Confirme tocando em <strong>Adicionar</strong>.</li>
+    </ol>
+    <button class="btn btn-primary btn-full" onclick="document.getElementById('modal-ios-install').classList.remove('open')">Entendido</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCRIPTS (order matters)
+══════════════════════════════════════ -->
+<script src="db.js"></script>
+<script src="auth.js"></script>
+<script src="dashboard.js"></script>
+<script src="sales.js"></script>
+<script src="expenses.js"></script>
+<script src="notification.js"></script>
+<script src="settings.js"></script>
+<script src="app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+  // Initialize page-specific modules after DOM ready
+  document.addEventListener('DOMContentLoaded', () => {
+    Dashboard.init();
+    Sales.init();
+    Expenses.init();
+    NotifPage.init();
+    Settings.init();
+    App.updateIcons();
+  });
+
+  // PWA Service Worker Registration
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(registration => console.log('SW registered:', registration.scope))
+        .catch(err => console.log('SW registration failed:', err));
+    });
+  }
+
+  // Global PWA Install Logic
+  window.globalDeferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    window.globalDeferredPrompt = e;
+    const btnInstall = document.getElementById('btn-install');
+    if (btnInstall) btnInstall.style.display = 'flex';
+  });
+</script>
+
+</body>
+</html>
